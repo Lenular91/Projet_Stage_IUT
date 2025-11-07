@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Offres en attente - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>
+            <i class="bi bi-clock-history"></i>
+            Offres en attente de validation
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-10">
+                        {{ form.query }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Rechercher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if offres %}
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Organisme</th>
+                                    <th>Contact</th>
+                                    <th>Date de dépôt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for offre in offres %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ offre.titre }}</strong>
+                                        </td>
+                                        <td>{{ offre.organisme }}</td>
+                                        <td>
+                                            {{ offre.prenom_contact }} {{ offre.nom_contact }}
+                                            <br>
+                                            <small class="text-muted">{{ offre.email_contact }}</small>
+                                        </td>
+                                        <td>{{ offre.date_depot|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{% url 'detail_offre_responsable' offre.pk %}" 
+                                                   class="btn btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="{% url 'valider_offre' offre.pk %}" 
+                                                   class="btn btn-outline-success"
+                                                   onclick="return confirm('Valider cette offre ?')">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </a>
+                                                <a href="{% url 'refuser_offre' offre.pk %}" 
+                                                   class="btn btn-outline-danger"
+                                                   onclick="return confirm('Refuser cette offre ?')">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        Aucune offre en attente de validation.
+    </div>
+{% endif %}
+{% endblock %}

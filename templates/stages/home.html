@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-mortarboard-fill text-primary"></i>
+            Plateforme de Gestion des Stages
+        </h1>
+        <p class="lead text-muted">
+            Bienvenue sur la plateforme de gestion des offres de stages de l'IUT.
+            Déposez vos offres, consultez les opportunités et gérez vos candidatures.
+        </p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-briefcase-fill text-primary" style="font-size: 3rem;"></i>
+                <h3 class="mt-3">{{ total_offres }}</h3>
+                <p class="text-muted">Offres déposées</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                <h3 class="mt-3">{{ offres_validees }}</h3>
+                <p class="text-muted">Offres validées</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-clock-history text-warning" style="font-size: 3rem;"></i>
+                <h3 class="mt-3">{{ offres_en_attente }}</h3>
+                <p class="text-muted">En attente de validation</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-building text-primary"></i>
+                    Entreprises
+                </h5>
+                <p class="card-text">
+                    Déposez vos offres de stage en quelques clics, sans inscription requise.
+                </p>
+                <a href="{% url 'deposer_offre' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Déposer une offre
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-person-fill text-success"></i>
+                    Étudiants
+                </h5>
+                <p class="card-text">
+                    Consultez les offres de stage et candidatez aux opportunités qui vous intéressent.
+                </p>
+                {% if user.is_authenticated and user.user_type == 'etudiant' %}
+                    <a href="{% url 'liste_offres_etudiants' %}" class="btn btn-success">
+                        <i class="bi bi-list-ul"></i> Voir les offres
+                    </a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> S'inscrire
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-shield-fill-check text-info"></i>
+                    Responsables & Admin
+                </h5>
+                <p class="card-text">
+                    Gérez les offres, validez les demandes et suivez l'activité de la plateforme.
+                </p>
+                {% if user.is_authenticated %}
+                    {% if user.user_type == 'responsable' %}
+                        <a href="{% url 'liste_offres_responsable' %}" class="btn btn-info">
+                            <i class="bi bi-list-check"></i> Gérer les offres
+                        </a>
+                    {% elif user.user_type == 'admin' %}
+                        <a href="{% url 'dashboard_admin' %}" class="btn btn-info">
+                            <i class="bi bi-graph-up"></i> Tableau de bord
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-info">
+                            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-info">
+                        <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Comment ça marche ?
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <h3 class="mb-0">1</h3>
+                            </div>
+                            <h6 class="mt-3">Dépôt de l'offre</h6>
+                            <p class="text-muted small">Les entreprises déposent leurs offres de stage</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <h3 class="mb-0">2</h3>
+                            </div>
+                            <h6 class="mt-3">Validation</h6>
+                            <p class="text-muted small">Les responsables valident les offres</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <h3 class="mb-0">3</h3>
+                            </div>
+                            <h6 class="mt-3">Candidatures</h6>
+                            <p class="text-muted small">Les étudiants candidatent aux offres</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

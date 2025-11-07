@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes candidatures - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>
+            <i class="bi bi-file-earmark-text"></i>
+            Mes candidatures
+        </h2>
+    </div>
+</div>
+
+{% if candidatures %}
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre du stage</th>
+                                    <th>Organisme</th>
+                                    <th>Date de candidature</th>
+                                    <th>État de l'offre</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for candidature in candidatures %}
+                                    <tr>
+                                        <td>{{ candidature.offre.titre }}</td>
+                                        <td>{{ candidature.offre.organisme }}</td>
+                                        <td>{{ candidature.date_candidature|date:"d/m/Y à H:i" }}</td>
+                                        <td>
+                                            {% if candidature.offre.etat == 'validee' %}
+                                                <span class="badge bg-success">En cours</span>
+                                            {% elif candidature.offre.etat == 'cloturee' %}
+                                                <span class="badge bg-secondary">Clôturée</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">{{ candidature.offre.get_etat_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'detail_offre_etudiant' candidature.offre.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        Vous n'avez pas encore candidaté à une offre de stage.
+        <a href="{% url 'liste_offres_etudiants' %}" class="alert-link">Voir les offres disponibles</a>
+    </div>
+{% endif %}
+{% endblock %}

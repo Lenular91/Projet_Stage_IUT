@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Déposer une offre - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-plus-circle"></i>
+                    Déposer une offre de stage
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Information :</strong> Votre offre sera examinée par un responsable avant d'être publiée aux étudiants.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h5 class="mb-3">Informations de l'organisme</h5>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.organisme.id_for_label }}" class="form-label">
+                            Organisme *
+                        </label>
+                        {{ form.organisme }}
+                        {% if form.organisme.errors %}
+                            <div class="text-danger small">{{ form.organisme.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.nom_contact.id_for_label }}" class="form-label">
+                                Nom du contact *
+                            </label>
+                            {{ form.nom_contact }}
+                            {% if form.nom_contact.errors %}
+                                <div class="text-danger small">{{ form.nom_contact.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.prenom_contact.id_for_label }}" class="form-label">
+                                Prénom du contact *
+                            </label>
+                            {{ form.prenom_contact }}
+                            {% if form.prenom_contact.errors %}
+                                <div class="text-danger small">{{ form.prenom_contact.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.email_contact.id_for_label }}" class="form-label">
+                            Email du contact *
+                        </label>
+                        {{ form.email_contact }}
+                        {% if form.email_contact.errors %}
+                            <div class="text-danger small">{{ form.email_contact.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h5 class="mb-3">Informations sur le stage</h5>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.titre.id_for_label }}" class="form-label">
+                            Titre du stage *
+                        </label>
+                        {{ form.titre }}
+                        {% if form.titre.errors %}
+                            <div class="text-danger small">{{ form.titre.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.detail.id_for_label }}" class="form-label">
+                            Description détaillée *
+                        </label>
+                        {{ form.detail }}
+                        {% if form.detail.errors %}
+                            <div class="text-danger small">{{ form.detail.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">
+                            Décrivez les missions, les compétences requises, la durée, etc.
+                        </small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Déposer l'offre
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

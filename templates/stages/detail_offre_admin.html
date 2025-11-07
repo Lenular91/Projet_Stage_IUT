@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ offre.titre }} - Administration{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'liste_offres_admin' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">{{ offre.titre }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5 class="text-primary">
+                        <i class="bi bi-building"></i> {{ offre.organisme }}
+                    </h5>
+                    <p class="text-muted">
+                        <i class="bi bi-person"></i>
+                        Contact : {{ offre.prenom_contact }} {{ offre.nom_contact }}
+                        <br>
+                        <i class="bi bi-envelope"></i>
+                        {{ offre.email_contact }}
+                    </p>
+                </div>
+                
+                <hr>
+                
+                <h5>Description du stage</h5>
+                <div class="mb-4" style="white-space: pre-line;">{{ offre.detail }}</div>
+                
+                <div class="text-muted small">
+                    <i class="bi bi-calendar"></i>
+                    Offre déposée le {{ offre.date_depot|date:"d/m/Y à H:i" }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Liste des candidatures -->
+        {% if candidatures %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people-fill"></i>
+                        Candidatures ({{ candidatures.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>Email</th>
+                                    <th>Date de candidature</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for candidature in candidatures %}
+                                    <tr>
+                                        <td>
+                                            {{ candidature.etudiant.first_name }} {{ candidature.etudiant.last_name }}
+                                            <br>
+                                            <small class="text-muted">@{{ candidature.etudiant.username }}</small>
+                                        </td>
+                                        <td>{{ candidature.etudiant.email }}</td>
+                                        <td>{{ candidature.date_candidature|date:"d/m/Y à H:i" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>ID :</strong> {{ offre.id }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>État actuel :</strong>
+                    <br>
+                    {% if offre.etat == 'en_attente' %}
+                        <span class="badge bg-warning">En attente</span>
+                    {% elif offre.etat == 'validee' %}
+                        <span class="badge bg-success">Validée</span>
+                    {% elif offre.etat == 'refusee' %}
+                        <span class="badge bg-danger">Refusée</span>
+                    {% elif offre.etat == 'cloturee' %}
+                        <span class="badge bg-secondary">Clôturée</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Candidatures :</strong> {{ offre.nombre_candidatures }}/5
+                    <div class="progress mt-2">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ offre.nombre_candidatures }}0%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear"></i> Changer l'état
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {{ form.etat }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Modifier l'état
+                        </button>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="alert alert-warning small mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Attention :</strong> Vous pouvez modifier l'état même si l'offre est clôturée.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

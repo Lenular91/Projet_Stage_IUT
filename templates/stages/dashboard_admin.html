@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord - Administration{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>
+            <i class="bi bi-graph-up"></i>
+            Tableau de bord administrateur
+        </h2>
+    </div>
+</div>
+
+<!-- Statistiques principales -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body">
+                <i class="bi bi-briefcase-fill text-primary" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-3">{{ total_offres }}</h3>
+                <p class="text-muted mb-0">Total des offres</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-3">{{ offres_en_cours }}</h3>
+                <p class="text-muted mb-0">Offres en cours</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body">
+                <i class="bi bi-send-fill text-info" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-3">{{ total_candidatures }}</h3>
+                <p class="text-muted mb-0">Total candidatures</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card text-center">
+            <div class="card-body">
+                <i class="bi bi-people-fill text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-3">{{ total_etudiants }}</h3>
+                <p class="text-muted mb-0">Étudiants inscrits</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques secondaires -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-warning">{{ offres_en_attente }}</h5>
+                <p class="text-muted mb-0 small">En attente</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-danger">{{ offres_refusees }}</h5>
+                <p class="text-muted mb-0 small">Refusées</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-secondary">{{ offres_cloturees }}</h5>
+                <p class="text-muted mb-0 small">Clôturées</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-primary">{{ candidatures_par_etudiant }}</h5>
+                <p class="text-muted mb-0 small">Candidatures/étudiant</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-pie-chart-fill"></i>
+                    Répartition des offres par état
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="offresParEtatChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    Candidatures par mois (12 derniers mois)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="candidaturesParMoisChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning-fill"></i>
+                    Actions rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'liste_offres_admin' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-list-ul"></i> Voir toutes les offres
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'liste_offres_admin' %}?etat=en_attente" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-clock-history"></i> Offres en attente ({{ offres_en_attente }})
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="/django-admin/" class="btn btn-outline-secondary w-100" target="_blank">
+                            <i class="bi bi-gear-fill"></i> Administration Django
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Graphique en camembert - Répartition des offres par état
+    const ctxPie = document.getElementById('offresParEtatChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: {{ offres_par_etat_labels|safe }},
+            datasets: [{
+                label: 'Nombre d\'offres',
+                data: {{ offres_par_etat_data|safe }},
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',   // En attente - warning
+                    'rgba(25, 135, 84, 0.8)',   // Validées - success
+                    'rgba(220, 53, 69, 0.8)',   // Refusées - danger
+                    'rgba(108, 117, 125, 0.8)', // Clôturées - secondary
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(25, 135, 84, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(108, 117, 125, 1)',
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+
+    // Graphique en barres - Candidatures par mois
+    const ctxBar = document.getElementById('candidaturesParMoisChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: {{ labels_mois|safe }},
+            datasets: [{
+                label: 'Nombre de candidatures',
+                data: {{ candidatures_par_mois|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.8)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

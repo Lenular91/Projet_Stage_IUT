@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Recherche d'offres - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>
+            <i class="bi bi-search"></i>
+            Rechercher des offres
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-8">
+                        {{ form.query }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ form.etat }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Rechercher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if offres %}
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-header">
+                    <strong>{{ offres.count }} offre(s) trouvée(s)</strong>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Titre</th>
+                                    <th>Organisme</th>
+                                    <th>Date de dépôt</th>
+                                    <th>État</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for offre in offres %}
+                                    <tr>
+                                        <td><strong>{{ offre.titre }}</strong></td>
+                                        <td>{{ offre.organisme }}</td>
+                                        <td>{{ offre.date_depot|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if offre.etat == 'en_attente' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif offre.etat == 'validee' %}
+                                                <span class="badge bg-success">Validée</span>
+                                            {% elif offre.etat == 'refusee' %}
+                                                <span class="badge bg-danger">Refusée</span>
+                                            {% elif offre.etat == 'cloturee' %}
+                                                <span class="badge bg-secondary">Clôturée</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'detail_offre_responsable' offre.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Détails
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

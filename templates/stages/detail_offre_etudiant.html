@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ offre.titre }} - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <a href="{% url 'liste_offres_etudiants' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ offre.titre }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5 class="text-primary">
+                        <i class="bi bi-building"></i> {{ offre.organisme }}
+                    </h5>
+                    <p class="text-muted">
+                        <i class="bi bi-person"></i>
+                        Contact : {{ offre.prenom_contact }} {{ offre.nom_contact }}
+                        <br>
+                        <i class="bi bi-envelope"></i>
+                        {{ offre.email_contact }}
+                    </p>
+                </div>
+                
+                <hr>
+                
+                <h5>Description du stage</h5>
+                <div class="mb-4" style="white-space: pre-line;">{{ offre.detail }}</div>
+                
+                <div class="text-muted small">
+                    <i class="bi bi-calendar"></i>
+                    Offre déposée le {{ offre.date_depot|date:"d/m/Y à H:i" }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>État :</strong>
+                    <span class="badge bg-success">Validée</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Candidatures :</strong>
+                    <div class="progress mt-2">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ offre.nombre_candidatures }}0%"
+                             aria-valuenow="{{ offre.nombre_candidatures }}" 
+                             aria-valuemin="0" aria-valuemax="5">
+                            {{ offre.nombre_candidatures }}/5
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                {% if a_candidate %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        Vous avez déjà candidaté à cette offre.
+                    </div>
+                {% elif offre.peut_candidater %}
+                    <a href="{% url 'candidater' offre.pk %}" 
+                       class="btn btn-primary w-100"
+                       onclick="return confirm('Confirmer votre candidature à cette offre ?')">
+                        <i class="bi bi-send"></i> Candidater
+                    </a>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Cette offre est complète (5 candidatures).
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Offres disponibles - Gestion des Stages IUT{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>
+            <i class="bi bi-list-ul"></i>
+            Offres de stage disponibles
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-10">
+                        {{ form.query }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Rechercher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if offres %}
+    <div class="row">
+        {% for offre in offres %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ offre.titre }}</h5>
+                        {% if offre.nb_candidatures >= 5 %}
+                            <span class="badge bg-danger">Complet</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ offre.nb_candidatures }}/5</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-primary">
+                            <i class="bi bi-building"></i> {{ offre.organisme }}
+                        </h6>
+                        <p class="card-text text-muted">
+                            {{ offre.detail|truncatewords:30 }}
+                        </p>
+                        <div class="text-muted small mb-3">
+                            <i class="bi bi-calendar"></i>
+                            Déposée le {{ offre.date_depot|date:"d/m/Y à H:i" }}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'detail_offre_etudiant' offre.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> Détails
+                            </a>
+                            
+                            {% if offre.pk in candidatures_etudiant %}
+                                <button class="btn btn-success btn-sm" disabled>
+                                    <i class="bi bi-check-circle"></i> Déjà candidaté
+                                </button>
+                            {% elif offre.nb_candidatures >= 5 %}
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    <i class="bi bi-x-circle"></i> Complet
+                                </button>
+                            {% else %}
+                                <a href="{% url 'candidater' offre.pk %}" class="btn btn-primary btn-sm" onclick="return confirm('Confirmer votre candidature ?')">
+                                    <i class="bi bi-send"></i> Candidater
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        Aucune offre de stage disponible pour le moment.
+    </div>
+{% endif %}
+{% endblock %}
