@@ -13,6 +13,18 @@ User = get_user_model()
 
 print("🚀 Création des utilisateurs de démonstration...")
 
+# Créer un administrateur (user_type 'admin' requis pour le tableau de bord)
+if not User.objects.filter(username='admin').exists():
+    User.objects.create_superuser(
+        username='admin',
+        password='admin123',
+        email='admin@iut.fr',
+        user_type='admin'
+    )
+    print("✅ Administrateur créé : admin / admin123")
+else:
+    print("ℹ️  Administrateur existe déjà")
+
 # Créer un responsable
 if not User.objects.filter(username='responsable').exists():
     responsable = User.objects.create_user(
